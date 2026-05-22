@@ -8,8 +8,8 @@ export async function loadFFmpeg() {
 
   ffmpeg = new FFmpeg();
   
-  // Load from local public directory for better performance and offline support
-  const baseURL = window.location.origin + '/ffmpeg';
+  // Use official CDN for stability
+  const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm';
   
   await ffmpeg.load({
     coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
