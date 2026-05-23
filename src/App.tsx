@@ -62,6 +62,43 @@ export default function App() {
         </div>
         
         {!isMobile ? (
+          <nav className="flex items-center gap-1 bg-zinc-950 p-1 border border-zinc-800/60 rounded-xl">
+            <button
+              onClick={() => { setActiveTab('home'); }}
+              className={`px-4 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
+                activeTab === 'home' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              الرئيسية
+            </button>
+            <button
+              onClick={() => { setActiveTab('studio'); setInitialMediaType('video'); }}
+              className={`px-4 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
+                activeTab === 'studio' && initialMediaType !== 'character' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              استوديو المولدات (أونلاين)
+            </button>
+            <button
+              onClick={() => { setActiveTab('studio'); setInitialMediaType('character'); }}
+              className={`px-4 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
+                activeTab === 'studio' && initialMediaType === 'character' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              استوديو الشخصيات والشفاه
+            </button>
+            <button
+              onClick={() => { setActiveTab('gallery'); }}
+              className={`px-4 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
+                activeTab === 'gallery' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              المعرض وحفظ الأعمال
+            </button>
+          </nav>
+        ) : null}
+        
+        {!isMobile ? (
           <div className="flex items-center space-x-4 bg-zinc-900 rounded-full px-4 py-1.5 border border-zinc-800">
             <span className="text-xs text-zinc-400">
               System: <span className="text-green-500 font-medium">Optimal</span>
@@ -79,22 +116,69 @@ export default function App() {
       {/* Main Content Area */}
       <main className={`flex-grow overflow-hidden relative ${isMobile ? 'pb-20' : 'p-6'}`}>
         {!isMobile ? (
-          <div className="grid grid-cols-12 grid-rows-6 gap-4 h-full">
-            {activeTab === 'studio' && initialMediaType === 'character' ? (
-                <div className="col-span-12 row-span-6 h-full">
-                    <CharacterApp isMobile={false} />
-                </div>
-            ) : (
-                <>
-                <Sidebar 
-                    model={model} 
-                    setModel={setModel} 
-                    config={config} 
-                    setConfig={setConfig} 
-                />
-                <PromptWorkspace model={model} config={config} />
-                </>
-            )}
+          <div className="h-full w-full">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab + (activeTab === 'studio' ? `-${initialMediaType}` : '')}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.15 }}
+                className="h-full w-full"
+              >
+                {activeTab === 'home' && (
+                  <Dashboard 
+                    onSelectAction={(action) => {
+                      const typeMap: Record<string, MediaType> = {
+                        'image': 'image',
+                        'video': 'video',
+                        'tts': 'audio',
+                        'img2vid': 'video',
+                        'chat': 'chat',
+                        'music': 'audio',
+                        'analysis': 'analysis',
+                        'reasoning': 'chat',
+                        'character': 'character',
+                        'movie': 'movie',
+                        'animated-image': 'animated-image'
+                      };
+                      setInitialMediaType(typeMap[action]);
+                      setActiveTab('studio');
+                    }}
+                    onOpenGallery={() => setActiveTab('gallery')}
+                  />
+                )}
+
+                {activeTab === 'gallery' && (
+                  <Gallery 
+                    onClose={() => setActiveTab('home')}
+                    onSelect={(gen) => {
+                      setActiveTab('studio');
+                    }}
+                  />
+                )}
+
+                {activeTab === 'studio' && (
+                  <div className="h-full w-full">
+                    {initialMediaType === 'character' ? (
+                      <div className="h-full w-full">
+                        <CharacterApp isMobile={false} />
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-12 grid-rows-6 gap-4 h-full">
+                        <Sidebar 
+                          model={model} 
+                          setModel={setModel} 
+                          config={config} 
+                          setConfig={setConfig} 
+                        />
+                        <PromptWorkspace model={model} config={config} initialMediaType={initialMediaType} />
+                      </div>
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         ) : (
           <div className="h-full w-full overflow-y-auto custom-scrollbar p-4">
